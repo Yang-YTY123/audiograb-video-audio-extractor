@@ -194,6 +194,7 @@ Check(Loc.TryNormalizeLanguage("en-GB", out string normalizedEnglish) && normali
 Check(!Loc.TryNormalizeLanguage("fr-FR", out _), "unsupported stored language is rejected");
 
 string originalLanguage = Loc.Language;
+Loc.SetLanguage(Loc.Chinese);
 int languageEvents = 0;
 EventHandler languageHandler = (_, _) => languageEvents++;
 Loc.LanguageChanged += languageHandler;
