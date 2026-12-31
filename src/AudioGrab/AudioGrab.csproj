@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+
+    <AssemblyName>AudioGrab</AssemblyName>
+    <RootNamespace>AudioGrab</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+
+    <Version>1.0.0</Version>
+    <Product>AudioGrab</Product>
+    <AssemblyTitle>AudioGrab</AssemblyTitle>
+    <Description>轻量级视频音频提取工具</Description>
+    <Company>AudioGrab</Company>
+    <Copyright>AudioGrab</Copyright>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\Strings.zh-Hans.json" LogicalName="AudioGrab.Localization.Strings.zh-Hans.json" WithCulture="false" />
+    <EmbeddedResource Include="Localization\Strings.en.json" LogicalName="AudioGrab.Localization.Strings.en.json" WithCulture="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\ffmpeg\ffmpeg.exe" Link="ffmpeg\ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Condition="Exists('..\..\ffmpeg\ffmpeg.exe')" />
+  </ItemGroup>
+
+</Project>
