@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AudioGrab — 把视频拖进窗口，只留下音频</title>
+<meta name="description" content="AudioGrab 是一个免费的离线 Windows 桌面工具：视频拖入立即提取同名 MP3，支持批量队列、多段裁剪无缝拼接、失败重试与中英双语界面。">
+<meta name="author" content="阿杨不淌口水">
+<meta name="theme-color" content="#07111f">
+<meta name="color-scheme" content="dark light">
+<link rel="canonical" href="https://yang-yty123.github.io/audiograb-video-audio-extractor/">
+<link rel="alternate" hreflang="zh-CN" href="https://yang-yty123.github.io/audiograb-video-audio-extractor/">
+<link rel="alternate" hreflang="en" href="https://yang-yty123.github.io/audiograb-video-audio-extractor/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://yang-yty123.github.io/audiograb-video-audio-extractor/">
+<link rel="sitemap" type="application/xml" href="https://yang-yty123.github.io/audiograb-video-audio-extractor/sitemap.xml">
+<link rel="icon" type="image/png" href="site-assets/icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="AudioGrab">
+<meta property="og:title" content="AudioGrab — 把视频拖进窗口，只留下音频">
+<meta property="og:description" content="离线的 Windows 视频提取 MP3 工具：拖入即开始，批量队列，多段裁剪无缝拼接，中英双语界面。">
+<meta property="og:url" content="https://yang-yty123.github.io/audiograb-video-audio-extractor/">
+<meta property="og:image" content="https://yang-yty123.github.io/audiograb-video-audio-extractor/site-assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AudioGrab：把视频拖进窗口，只留下需要的音频">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AudioGrab — 把视频拖进窗口，只留下音频">
+<meta name="twitter:description" content="离线视频提取 MP3，批量队列与多段裁剪。Windows 10/11 x64，中英双语。">
+<meta name="twitter:image" content="https://yang-yty123.github.io/audiograb-video-audio-extractor/site-assets/og.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AudioGrab",
+  "softwareVersion": "1.0.0",
+  "operatingSystem": "Windows 10, Windows 11",
+  "applicationCategory": "UtilitiesApplication",
+  "description": "Offline Windows desktop tool that extracts MP3 audio from dropped videos, with an ordered batch queue, multi-segment trim and seamless concatenation, retry and a bilingual interface.",
+  "url": "https://yang-yty123.github.io/audiograb-video-audio-extractor/",
+  "downloadUrl": "https://github.com/Yang-YTY123/audiograb-video-audio-extractor/releases/latest",
+  "codeRepository": "https://github.com/Yang-YTY123/audiograb-video-audio-extractor",
+  "license": "https://github.com/Yang-YTY123/audiograb-video-audio-extractor/blob/main/LICENSE",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "screenshot": [
+    "https://yang-yty123.github.io/audiograb-video-audio-extractor/site-assets/main-zh.webp",
+    "https://yang-yty123.github.io/audiograb-video-audio-extractor/site-assets/trim-zh.webp"
+  ],
+  "inLanguage": ["zh-CN", "en"]
+}
+</script>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var params = new URLSearchParams(window.location.search);
+  var theme = params.get('theme');
+  if (theme !== 'light' && theme !== 'dark') {
+    try { theme = localStorage.getItem('ayang-theme'); } catch (e) {}
+  }
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', theme === 'light' ? '#f3f7fb' : '#07111f');
+
+  var lang = params.get('lang');
+  if (lang !== 'zh' && lang !== 'en') {
+    try { lang = localStorage.getItem('audiograb-lang'); } catch (e) {}
+  }
+  if (lang !== 'zh' && lang !== 'en') {
+    lang = /^en\b/i.test(navigator.language || '') ? 'en' : 'zh';
+  }
+  root.dataset.lang = lang;
+  root.lang = lang === 'en' ? 'en' : 'zh-CN';
+})();
+</script>
+
+<style>
+  :root {
+    --bg: #07111f;
+    --bg-2: #0a1729;
+    --panel: #0d1b2e;
+    --panel-2: #102338;
+    --head: rgba(7, 17, 31, .82);
+    --text: #edf5ff;
+    --muted: #9db2c8;
+    --faint: #6d87a1;
+    --line: #1c334c;
+    --line-soft: #14273b;
+    --accent: #58c7ff;
+    --accent-ink: #052033;
+    --accent-soft: rgba(88, 199, 255, .10);
+    --grid: rgba(170, 215, 255, .05);
+    --code-bg: #091524;
+    --code-text: #bfe4ff;
+    --inline-code: #10263d;
+    --shadow: 0 34px 90px -42px rgba(0, 0, 0, .95);
+    --font: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] {
+    --bg: #f3f7fb;
+    --bg-2: #e8f0f8;
+    --panel: #ffffff;
+    --panel-2: #f2f7fc;
+    --head: rgba(243, 247, 251, .86);
+    --text: #0e2238;
+    --muted: #4d6480;
+    --faint: #7188a1;
+    --line: #c9dbeb;
+    --line-soft: #dbe8f3;
+    --accent: #0877b9;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(8, 119, 185, .09);
+    --grid: rgba(10, 50, 90, .055);
+    --code-bg: #eef4fa;
+    --code-text: #123d62;
+    --inline-code: #e3eef9;
+    --shadow: 0 32px 70px -45px rgba(21, 56, 92, .38);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  :root[data-lang="zh"] .lang-en { display: none !important; }
+  :root[data-lang="en"] .lang-zh { display: none !important; }
+  img { max-width: 100%; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .shell { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+
+  /* Header */
+  .site-head {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--head);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .head-row { display: flex; align-items: center; gap: 26px; padding: 13px 0; }
+  .brand { display: flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; flex-shrink: 0; }
+  .brand:hover { text-decoration: none; }
+  .brand-icon { width: 32px; height: 32px; border-radius: 7px; display: block; }
+  .brand-name { display: flex; flex-direction: column; font-size: 18px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+  .brand-name small { margin-top: 3px; font-family: var(--mono); font-size: 9.5px; font-weight: 400; letter-spacing: .10em; color: var(--faint); }
+  .version { margin-left: 2px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 5px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); white-space: nowrap; }
+  .nav { margin-left: auto; display: flex; align-items: center; gap: 23px; white-space: nowrap; }
+  .nav a { color: var(--muted); font-size: 13.5px; }
+  .nav a:hover { color: var(--text); text-decoration: none; }
+  .head-actions { display: flex; align-items: center; gap: 9px; margin-left: 0; }
+  .lang-btn, .icon-btn, .head-github {
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .lang-btn { min-width: 38px; padding: 0 10px; font-weight: 600; }
+  .icon-btn { width: 34px; padding: 0; }
+  .icon-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .head-github { padding: 0 12px; gap: 6px; color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+  .lang-btn:hover, .icon-btn:hover, .head-github:hover { border-color: var(--accent); color: var(--text); text-decoration: none; }
+  .arrow { font-family: var(--mono); color: var(--accent); font-size: 1.05em; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 9px 17px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+  }
+  .btn:hover { text-decoration: none; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { background: var(--panel); border-color: var(--line); color: var(--text); }
+  .btn.ghost:hover { border-color: var(--accent); }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding: 74px 0 0;
+    background:
+      radial-gradient(900px 520px at 82% -8%, var(--accent-soft), transparent 68%),
+      var(--bg);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.72) 55%, transparent 98%);
+    mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.72) 55%, transparent 98%);
+    pointer-events: none;
+  }
+  .hero .shell { position: relative; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    gap: 46px;
+    align-items: center;
+    padding-bottom: 58px;
+  }
+  .eyebrow { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-family: var(--mono); font-size: 11.5px; letter-spacing: .11em; color: var(--accent); }
+  .live { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  h1 { margin: 18px 0 20px; font-size: clamp(39px, 4.6vw, 65px); line-height: 1.06; letter-spacing: -.05em; font-weight: 700; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lede { max-width: 610px; margin: 0 0 28px; color: var(--muted); font-size: clamp(15.5px, 1.55vw, 18.5px); line-height: 1.78; }
+  .lede strong { color: var(--text); font-weight: 600; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-bottom: 17px; }
+  .hero-note { margin: 0; color: var(--faint); font-family: var(--mono); font-size: 11.5px; letter-spacing: .02em; }
+  .hero-visual { position: relative; padding: 8px 0 10px; }
+  .screen-frame {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 9px;
+    box-shadow: var(--shadow);
+  }
+  .screen-bar { display: flex; justify-content: space-between; gap: 10px; padding: 2px 5px 9px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .07em; color: var(--faint); }
+  .screen-frame img { display: block; width: 100%; height: auto; border: 1px solid var(--line-soft); border-radius: 8px; background: #fff; }
+  .float-badge {
+    position: absolute;
+    left: -18px;
+    bottom: 29px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .badge-mark { display: grid; grid-template-columns: repeat(5, 3px); align-items: end; gap: 2px; width: 23px; height: 24px; }
+  .badge-mark i { display: block; background: var(--accent); border-radius: 1px; }
+  .badge-mark i:nth-child(1) { height: 8px; } .badge-mark i:nth-child(2) { height: 16px; }
+  .badge-mark i:nth-child(3) { height: 22px; } .badge-mark i:nth-child(4) { height: 13px; }
+  .badge-mark i:nth-child(5) { height: 7px; }
+  .float-badge strong { display: block; font-family: var(--mono); font-size: 11.5px; }
+  .float-badge small { display: block; margin-top: 2px; color: var(--faint); font-family: var(--mono); font-size: 10px; }
+
+  /* Spec strip */
+  .spec-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .spec { padding: 22px 26px 22px 0; border-left: 1px solid var(--line-soft); padding-left: 26px; }
+  .spec:first-child { border-left: 0; padding-left: 0; }
+  .spec-k { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .10em; color: var(--faint); }
+  .spec-num { margin: 5px 0 0; font-size: 31px; line-height: 1.15; font-weight: 700; letter-spacing: -.045em; color: var(--accent); }
+  .spec-copy { margin: 5px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+  /* Sections */
+  .section { padding: 92px 0; }
+  .section.alt { background: var(--bg-2); border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+  .section-head { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: 42px; align-items: start; margin-bottom: 40px; }
+  .sec-kicker { margin: 5px 0 0; font-family: var(--mono); font-size: 11px; letter-spacing: .11em; color: var(--accent); line-height: 1.6; }
+  h2 { margin: 0; font-size: clamp(30px, 4vw, 47px); line-height: 1.12; letter-spacing: -.043em; font-weight: 700; }
+  .sec-lede { max-width: 740px; margin: 17px 0 0; color: var(--muted); font-size: 16px; line-height: 1.78; }
+  .sec-lede strong { color: var(--text); font-weight: 600; }
+  .section.alt .section-head { margin-bottom: 38px; }
+
+  /* Feature cards */
+  .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .feature { min-height: 197px; display: flex; flex-direction: column; padding: 23px 23px 21px; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; }
+  .feature-no { margin-bottom: 19px; font-family: var(--mono); font-size: 10.5px; color: var(--faint); letter-spacing: .08em; }
+  .feature h3 { margin: 0 0 9px; font-size: 17.5px; letter-spacing: -.015em; line-height: 1.35; }
+  .feature p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.72; }
+  .pipeline { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
+  .pipe { padding: 22px 24px; background: var(--panel); border-left: 1px solid var(--line-soft); }
+  .pipe:first-child { border-left: 0; }
+  .pipe-step { display: inline-block; margin-bottom: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--accent); letter-spacing: .08em; }
+  .pipe h3 { margin: 0 0 5px; font-size: 15px; }
+  .pipe p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+  /* Trim */
+  .trim-grid { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 46px; align-items: center; }
+  .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .checklist li { position: relative; padding-left: 25px; }
+  .checklist li::before { content: ""; position: absolute; left: 0; top: 7px; width: 9px; height: 9px; border: 2px solid var(--accent); border-radius: 3px; background: var(--accent-soft); }
+  .checklist strong { display: block; margin-bottom: 3px; font-size: 15px; }
+  .checklist p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.72; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 25px; }
+  .chip { padding: 5px 8px; border: 1px solid var(--line); border-radius: 4px; font-family: var(--mono); font-size: 10px; letter-spacing: .05em; color: var(--faint); }
+  .shot-panel { margin: 0; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); }
+  .shot-panel img { display: block; width: 100%; height: auto; border: 1px solid var(--line-soft); border-radius: 8px; background: #fff; }
+  .shot-panel figcaption { display: flex; justify-content: space-between; gap: 14px; padding: 10px 5px 1px; color: var(--faint); font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em; }
+  .shot-panel figcaption span:last-child { white-space: nowrap; }
+
+  /* Tech */
+  .hero-grid > *, .trim-grid > *, .feature-grid > *, .tech-grid > *, .download-panel > *, .quality-grid > * { min-width: 0; }
+  .tech-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .tech { padding: 25px 25px 23px; background: var(--panel); border: 1px solid var(--line); border-radius: 13px; }
+  .tech.wide { grid-column: 1 / -1; }
+  .tech-k { display: block; margin-bottom: 13px; font-family: var(--mono); font-size: 10px; letter-spacing: .09em; color: var(--faint); }
+  .tech h3 { margin: 0 0 9px; font-size: 18px; letter-spacing: -.02em; line-height: 1.35; }
+  .tech p { margin: 0 0 9px; color: var(--muted); font-size: 13.5px; line-height: 1.76; }
+  .tech p:last-child { margin-bottom: 0; }
+  .tech p strong { color: var(--text); font-weight: 600; }
+  .code { margin: 15px 0 0; padding: 15px 17px; overflow-x: auto; background: var(--code-bg); border: 1px solid var(--line-soft); border-radius: 9px; color: var(--code-text); font-family: var(--mono); font-size: 12px; line-height: 1.75; white-space: pre; }
+  .inline-code, .steps code, .cs p code { padding: 2px 5px; border-radius: 4px; background: var(--inline-code); color: var(--code-text); font-family: var(--mono); font-size: .9em; }
+
+  .compare { margin-top: 52px; padding-top: 38px; border-top: 1px solid var(--line); }
+  .compare-head { margin-bottom: 20px; }
+  .compare-head .sec-kicker { margin-bottom: 10px; }
+  .compare-head h3 { margin: 0 0 8px; font-size: 25px; letter-spacing: -.03em; line-height: 1.3; }
+  .compare-head p { margin: 0; max-width: 800px; color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; line-height: 1.65; }
+  th, td { padding: 14px 16px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+  th { background: var(--panel-2); color: var(--faint); font-family: var(--mono); font-size: 10px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  td { color: var(--muted); }
+  td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* Download */
+  .download-panel { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 38px; padding: 31px; background: var(--panel); border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); }
+  .dl-kicker { margin: 0 0 12px; color: var(--accent); font-family: var(--mono); font-size: 10.5px; letter-spacing: .09em; }
+  .download-panel h3 { margin: 0 0 7px; font-size: 26px; letter-spacing: -.035em; line-height: 1.25; }
+  .download-panel .dl-intro { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.75; }
+  .steps { list-style: none; counter-reset: step; display: grid; gap: 13px; margin: 22px 0 0; padding: 0; }
+  .steps li { counter-increment: step; position: relative; padding-left: 40px; color: var(--muted); font-size: 13.5px; line-height: 1.72; }
+  .steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 1px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-2); color: var(--accent); font-family: var(--mono); font-size: 10.5px; line-height: 1.4; }
+  .download-side { display: flex; flex-direction: column; gap: 20px; }
+  .req-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .req { padding: 12px 13px; background: var(--panel-2); border: 1px solid var(--line-soft); border-radius: 9px; }
+  .req span { display: block; margin-bottom: 4px; color: var(--faint); font-family: var(--mono); font-size: 9.5px; letter-spacing: .07em; }
+  .req strong { display: block; font-size: 13px; line-height: 1.42; }
+  .req small { display: block; margin-top: 4px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .download-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+  .download-actions .btn { min-height: 39px; padding: 8px 13px; font-size: 12.5px; }
+  .dl-small { margin: 0; color: var(--faint); font-family: var(--mono); font-size: 10px; line-height: 1.6; }
+  .limits { margin-top: 33px; padding-top: 29px; border-top: 1px solid var(--line); }
+  .limits h3 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.025em; }
+  .limits-note { margin: 0 0 17px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .limits-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 36px; margin: 0; padding: 0; list-style: none; }
+  .limits-grid li { position: relative; padding-left: 16px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+  .limits-grid li::before { content: "—"; position: absolute; left: 0; top: 0; color: var(--faint); font-family: var(--mono); }
+  .limits-foot { margin: 19px 0 0; color: var(--faint); font-size: 12px; line-height: 1.7; }
+
+  /* Quality */
+  .quality-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 28px; }
+  .metric { padding: 19px 20px 17px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .metric strong { display: block; color: var(--accent); font-size: 31px; line-height: 1.1; letter-spacing: -.045em; }
+  .metric span { display: block; margin-top: 7px; font-size: 13px; font-weight: 600; }
+  .metric small { display: block; margin-top: 3px; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .quality-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 34px; align-items: start; }
+  .quality-grid h3 { margin: 0 0 10px; font-size: 18px; letter-spacing: -.02em; }
+  .quality-grid .q-lede { margin: 0 0 19px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .quality-table { min-width: 640px; }
+  .quality-table td { font-size: 12.5px; }
+  .quality-table td:first-child { font-weight: 600; white-space: nowrap; }
+  .project-checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 15px; }
+  .project-checks li { padding-left: 17px; position: relative; color: var(--muted); font-size: 12.8px; line-height: 1.72; }
+  .project-checks li::before { content: "›"; position: absolute; left: 0; top: 0; color: var(--accent); font-family: var(--mono); }
+  .project-checks strong { color: var(--text); font-weight: 600; }
+  .not-covered { margin: 18px 0 0; padding: 13px 15px; border-left: 2px solid var(--line); background: var(--panel); color: var(--faint); font-size: 12px; line-height: 1.7; }
+  .quality-source { margin: 17px 0 0; color: var(--faint); font-size: 11.5px; line-height: 1.7; }
+
+  /* Search + CTA */
+  .search-box { padding: 27px 30px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .search-box p { margin: 0; font-size: clamp(16px, 1.55vw, 19px); line-height: 1.78; }
+  .search-box p strong { font-weight: 600; }
+  .search-box + .search-box { margin-top: 13px; }
+  .cta { display: flex; align-items: center; justify-content: space-between; gap: 26px; flex-wrap: wrap; margin-top: 34px; padding-top: 31px; border-top: 1px solid var(--line); }
+  .cta-copy { max-width: 700px; }
+  .cta-kicker { margin: 0 0 7px; color: var(--accent); font-family: var(--mono); font-size: 10.5px; letter-spacing: .09em; }
+  .cta h3 { margin: 0; font-size: 22px; letter-spacing: -.025em; line-height: 1.35; }
+  .cta p.cta-note { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+  .maintenance { margin: 25px 0 0; padding: 13px 0 0; border-top: 1px solid var(--line-soft); color: var(--faint); font-size: 12px; line-height: 1.7; }
+  .maintenance strong { color: var(--muted); font-weight: 600; }
+
+  /* Footer */
+  .site-foot { padding: 34px 0 25px; background: var(--bg-2); border-top: 1px solid var(--line); }
+  .foot-main { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 23px; border-bottom: 1px solid var(--line-soft); }
+  .foot-brand { display: flex; align-items: center; gap: 11px; }
+  .foot-brand img { width: 28px; height: 28px; border-radius: 6px; }
+  .foot-brand p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .foot-brand strong { display: block; color: var(--text); font-size: 14px; }
+  .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 17px; color: var(--muted); font-size: 12.5px; }
+  .foot-links a { color: var(--muted); }
+  .foot-links a:hover { color: var(--text); }
+  .foot-base { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 16px; color: var(--faint); font-family: var(--mono); font-size: 10.5px; line-height: 1.7; }
+  .foot-base a { color: var(--faint); }
+
+  @media (max-width: 1020px) {
+    .nav { display: none; }
+    .head-actions { margin-left: auto; }
+    .hero-grid { grid-template-columns: 1fr; gap: 37px; }
+    .hero-copy { max-width: 760px; }
+    .hero-visual { max-width: 760px; }
+    .section-head { grid-template-columns: 1fr; gap: 16px; }
+    .sec-kicker { margin-top: 0; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .trim-grid { grid-template-columns: 1fr; gap: 30px; }
+    .trim-copy { max-width: 760px; }
+    .tech-grid { grid-template-columns: 1fr; }
+    .tech.wide { grid-column: auto; }
+    .download-panel { grid-template-columns: 1fr; gap: 26px; }
+    .quality-grid { grid-template-columns: 1fr; gap: 30px; }
+    .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .spec { padding: 18px 20px; border-left: 1px solid var(--line-soft); }
+    .spec:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .spec:nth-child(even) { padding-right: 0; padding-left: 20px; }
+  }
+  @media (max-width: 700px) {
+    .shell { width: calc(100% - 30px); }
+    .head-row { gap: 11px; }
+    .brand-name small { display: none; }
+    .version { display: none; }
+    .head-github { padding: 0 9px; }
+    .hero { padding-top: 48px; }
+    .hero-grid { padding-bottom: 42px; gap: 31px; }
+    h1 { font-size: clamp(39px, 11vw, 57px); }
+    .hero-actions { margin-bottom: 14px; }
+    .hero-actions .btn { flex: 1 1 auto; }
+    .float-badge { left: 9px; bottom: 16px; }
+    .screen-bar { display: none; }
+    .spec { padding: 16px 15px; }
+    .spec:nth-child(even) { padding-left: 15px; }
+    .spec-num { font-size: 26px; }
+    .section { padding: 64px 0; }
+    .section-head { margin-bottom: 28px; gap: 11px; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .feature { min-height: 0; padding: 20px; }
+    .feature-no { margin-bottom: 13px; }
+    .pipeline { grid-template-columns: 1fr; }
+    .pipe { border-left: 0; border-top: 1px solid var(--line-soft); padding: 19px 20px; }
+    .pipe:first-child { border-top: 0; }
+    .checklist { gap: 14px; }
+    .shot-panel { padding: 7px; }
+    .shot-panel figcaption { flex-direction: column; gap: 3px; padding-top: 8px; }
+    .quality-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .metric { padding: 15px 15px 14px; }
+    .metric strong { font-size: 26px; }
+    .download-panel { padding: 21px 19px; }
+    .download-panel h3 { font-size: 23px; }
+    .limits-grid { grid-template-columns: 1fr; }
+    .search-box { padding: 21px 19px; }
+    .cta { align-items: flex-start; }
+    .foot-base { flex-direction: column; gap: 4px; }
+  }
+  @media (max-width: 370px) {
+    .brand-name { font-size: 16px; }
+    .head-github { display: none; }
+    .req-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="shell head-row">
+    <a class="brand" href="./" aria-label="AudioGrab">
+      <img class="brand-icon" src="site-assets/icon.png" width="32" height="32" alt="">
+      <span class="brand-name">AudioGrab<small>VIDEO → MP3 / WINDOWS</small></span>
+      <span class="version">v1.0.0</span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#features"><span class="lang-zh">功能</span><span class="lang-en">Features</span></a>
+      <a href="#trim"><span class="lang-zh">裁剪</span><span class="lang-en">Trim</span></a>
+      <a href="#tech"><span class="lang-zh">技术</span><span class="lang-en">Under the hood</span></a>
+      <a href="#download"><span class="lang-zh">下载</span><span class="lang-en">Download</span></a>
+      <a href="#quality"><span class="lang-zh">测试</span><span class="lang-en">Tests</span></a>
+    </nav>
+    <div class="head-actions">
+      <button class="lang-btn" id="lang-toggle" type="button" aria-label="Switch to English">EN</button>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换到浅色模式" title="切换深浅色">
+        <svg id="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M21.5 12h-2M4.5 12h-2M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4M18.7 18.7l-1.4-1.4M6.7 6.7 5.3 5.3"/></svg>
+      </button>
+      <a class="head-github" href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor" target="_blank" rel="noopener" aria-label="GitHub 仓库（新窗口）">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="shell">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="live" aria-hidden="true"></span>WINDOWS 10 / 11 · FFMPEG 9.0.2 · MIT</p>
+          <h1>
+            <span class="lang-zh">把视频拖进窗口，<br>只留下<em>音频</em>。</span>
+            <span class="lang-en">Drop a video.<br>Keep the <em>audio</em>.</span>
+          </h1>
+          <p class="lede">
+            <span class="lang-zh">AudioGrab 是一个离线的 Windows 桌面工具。视频拖入后立即提取<strong>同名 MP3</strong>，支持批量队列、逐项进度与失败重试；需要精剪时，先在时间轴上多次分割、删除片段、拖动首尾，再把保留片段<strong>无缝拼接</strong>后提取。</span>
+            <span class="lang-en">AudioGrab is an offline Windows desktop tool that turns dropped videos into <strong>same-name MP3</strong> files, with an ordered batch queue, per-file progress and retry. For a tighter cut, split on a timeline, delete segments, drag the head or tail handles, then extract the kept ranges as one <strong>seamless MP3</strong>.</span>
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/releases/download/v1.0.0/AudioGrab-v1.0.0-win-x64.zip" target="_blank" rel="noopener">
+              <span class="lang-zh">下载 v1.0.0</span><span class="lang-en">Download v1.0.0</span><span class="arrow" aria-hidden="true">↓</span>
+            </a>
+            <a class="btn ghost" href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor" target="_blank" rel="noopener">
+              <span class="lang-zh">在 GitHub 查看源码</span><span class="lang-en">View source on GitHub</span><span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <p class="hero-note">
+            <span class="lang-zh">便携版 · 内置 FFmpeg · 无需管理员权限 · 中文 / English</span>
+            <span class="lang-en">Portable build · FFmpeg included · no admin rights · Chinese / English</span>
+          </p>
+        </div>
+        <div class="hero-visual">
+          <div class="screen-frame">
+            <div class="screen-bar"><span>REAL UI / AUDIOGRAB 1.0.0</span><span>WINDOWS 11 · 150%</span></div>
+            <img class="lang-zh" src="site-assets/main-zh.webp" width="1040" height="770" fetchpriority="high" decoding="async" alt="AudioGrab 中文主窗口：拖拽区、输出位置、并发设置、任务列表与状态栏">
+            <img class="lang-en" src="site-assets/main-en.webp" width="1040" height="770" fetchpriority="high" decoding="async" alt="AudioGrab English main window with the drop area, output location, concurrency setting, task list and status bar">
+          </div>
+          <div class="float-badge" aria-hidden="true">
+            <span class="badge-mark"><i></i><i></i><i></i><i></i><i></i></span>
+            <span><strong>MP3 192 kbps</strong><small>ID3v2.3 · STEREO</small></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-strip">
+        <div class="spec">
+          <span class="spec-k">01 / VIDEO INPUT</span>
+          <p class="spec-num">24</p>
+          <p class="spec-copy"><span class="lang-zh">种视频扩展名，拖入即识别</span><span class="lang-en">video extensions, accepted on drop</span></p>
+        </div>
+        <div class="spec">
+          <span class="spec-k">02 / QUEUE</span>
+          <p class="spec-num">1–8</p>
+          <p class="spec-copy"><span class="lang-zh">并发任务可调，默认 3 个</span><span class="lang-en">concurrent tasks, 3 by default</span></p>
+        </div>
+        <div class="spec">
+          <span class="spec-k">03 / TRIM</span>
+          <p class="spec-num">0</p>
+          <p class="spec-copy"><span class="lang-zh">中间视频文件，保留片段直达音频</span><span class="lang-en">intermediate videos; kept ranges go straight to audio</span></p>
+        </div>
+        <div class="spec">
+          <span class="spec-k">04 / LANGUAGE</span>
+          <p class="spec-num">2</p>
+          <p class="spec-copy"><span class="lang-zh">中文 / English，首次跟随系统</span><span class="lang-en">Chinese / English, detected on first run</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="shell">
+      <div class="section-head">
+        <p class="sec-kicker">01 / <span class="lang-zh">功能</span><span class="lang-en">FEATURES</span></p>
+        <div>
+          <h2><span class="lang-zh">拖进去，开始，拿走 MP3。</span><span class="lang-en">Drop, start, take the MP3.</span></h2>
+          <p class="sec-lede"><span class="lang-zh">没有项目、轨道和渲染设置。主窗口是一个任务队列，裁剪窗口只管一件事：在提取前决定保留哪些时间段。</span><span class="lang-en">No projects, tracks or render settings. The main window is a task queue; the trim window does one job: decide which time ranges survive before extraction.</span></p>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="feature-no">01 / INPUT</span>
+          <h3><span class="lang-zh">拖入即开始</span><span class="lang-en">Drop and go</span></h3>
+          <p><span class="lang-zh">接受 24 种视频扩展名，拖进主窗口或单击选择后立即进入队列，没有新建项目步骤。</span><span class="lang-en">24 video extensions go straight into the queue when dropped or picked. There is no project setup.</span></p>
+        </article>
+        <article class="feature">
+          <span class="feature-no">02 / OUTPUT</span>
+          <h3><span class="lang-zh">同名 MP3</span><span class="lang-en">Same-name MP3</span></h3>
+          <p><span class="lang-zh">默认在源视频目录生成同名 <span class="inline-code">.mp3</span>：192 kbps 立体声、ID3v2.3。导出失败不留半成品。</span><span class="lang-en">Writes a matching <span class="inline-code">.mp3</span> beside the source: 192 kbps stereo, ID3v2.3. Failed runs leave no partial file.</span></p>
+        </article>
+        <article class="feature">
+          <span class="feature-no">03 / QUEUE</span>
+          <h3><span class="lang-zh">有秩序的并发</span><span class="lang-en">Ordered concurrency</span></h3>
+          <p><span class="lang-zh">按拖入顺序排队，同时处理 1–8 项，默认 3 项。每个文件有自己的状态、进度、失败原因和重试入口。</span><span class="lang-en">Queue in drop order, process 1–8 at once (3 by default). Every file has its own status, progress, failure reason and retry.</span></p>
+        </article>
+        <article class="feature">
+          <span class="feature-no">04 / TRIM</span>
+          <h3><span class="lang-zh">先删掉不要的</span><span class="lang-en">Cut before extracting</span></h3>
+          <p><span class="lang-zh">任意位置多次分割，可一次选中多段删除，不动的片段保持原顺序，确认后无缝拼接并提取。</span><span class="lang-en">Split anywhere, delete several segments at once, keep the rest in order, then concatenate seamlessly and extract after confirming.</span></p>
+        </article>
+        <article class="feature">
+          <span class="feature-no">05 / HANDLES</span>
+          <h3><span class="lang-zh">头尾直裁</span><span class="lang-en">Head and tail trim</span></h3>
+          <p><span class="lang-zh">拖动时间轴两端手柄裁掉开头或结尾；播放会自动跳过删除区间，定位不跑偏。</span><span class="lang-en">Drag the handles at either end to trim the start or tail. Playback skips removed ranges automatically.</span></p>
+        </article>
+        <article class="feature">
+          <span class="feature-no">06 / LANGUAGE</span>
+          <h3><span class="lang-zh">完整双语</span><span class="lang-en">Bilingual by design</span></h3>
+          <p><span class="lang-zh">首次启动跟随 Windows 显示语言，之后沿用上次选择；按钮、弹窗、菜单、状态和错误原因即时切换。</span><span class="lang-en">First run follows the Windows display language and remembers the last choice. Buttons, dialogs, menus, status and errors switch live.</span></p>
+        </article>
+      </div>
+
+      <ol class="pipeline">
+        <li class="pipe">
+          <span class="pipe-step">01 / DROP</span>
+          <h3><span class="lang-zh">拖入视频</span><span class="lang-en">Drop a video</span></h3>
+          <p><span class="lang-zh">一次拖入多个也可以，顺序就是队列顺序。</span><span class="lang-en">Drop several at once; their order becomes the queue order.</span></p>
+        </li>
+        <li class="pipe">
+          <span class="pipe-step">02 / TRIM</span>
+          <h3><span class="lang-zh">可选裁剪</span><span class="lang-en">Trim if needed</span></h3>
+          <p><span class="lang-zh">分割、删除、拖首尾；不裁剪就直接走下一步。</span><span class="lang-en">Split, delete, drag the handles; or skip straight ahead.</span></p>
+        </li>
+        <li class="pipe">
+          <span class="pipe-step">03 / EXTRACT</span>
+          <h3><span class="lang-zh">输出 MP3</span><span class="lang-en">Get the MP3</span></h3>
+          <p><span class="lang-zh">保留片段直接进入 FFmpeg 音频滤镜图，一次编码。</span><span class="lang-en">Kept ranges feed the FFmpeg audio filter graph and are encoded once.</span></p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section alt" id="trim">
+    <div class="shell">
+      <div class="section-head">
+        <p class="sec-kicker">02 / <span class="lang-zh">裁剪</span><span class="lang-en">TRIM BEFORE AUDIO</span></p>
+        <div>
+          <h2><span class="lang-zh">先删掉不要的片段，<br>再只要声音。</span><span class="lang-en">Remove the parts you do not need,<br>then keep only the audio.</span></h2>
+          <p class="sec-lede"><span class="lang-zh">裁剪不是一次额外转码。保留的片段直接作为 FFmpeg 音频滤镜图的输入，只编码一次 MP3；不生成中间视频，也就没有黑场和对齐问题。</span><span class="lang-en">Trimming is not an extra transcode. Kept ranges go directly into the FFmpeg audio filter graph and are encoded once as MP3. No intermediate video, no black frames, no manual alignment.</span></p>
+        </div>
+      </div>
+
+      <div class="trim-grid">
+        <div class="trim-copy">
+          <ul class="checklist">
+            <li>
+              <strong><span class="lang-zh">删除任意多段</span><span class="lang-en">Delete as many segments as you like</span></strong>
+              <p><span class="lang-zh">反复分割出 A / B / C / D / E，再选中 B、D 删除，留下的 A、C、E 自动按原顺序拼接。播放会自动跳过灰色区间。</span><span class="lang-en">Split into A / B / C / D / E, select B and D, delete them, and A, C and E are concatenated in their original order. Playback skips gray ranges automatically.</span></p>
+            </li>
+            <li>
+              <strong><span class="lang-zh">拖动首尾手柄</span><span class="lang-en">Drag the head and tail handles</span></strong>
+              <p><span class="lang-zh">裁掉开头或结尾不需要重新分割；时间轴按原视频时间显示，灰色是被裁掉或删掉的部分。</span><span class="lang-en">Trimming the start or end does not need another split. The timeline uses original video time; gray parts are removed or trimmed.</span></p>
+            </li>
+            <li>
+              <strong><span class="lang-zh">确认前随时修改</span><span class="lang-en">Change it before you confirm</span></strong>
+              <p><span class="lang-zh">撤销、重做、重置都在裁剪窗口内完成。取消不改变任务；处理中的任务也可裁剪，确认后从头重新提取。</span><span class="lang-en">Undo, redo and reset stay inside the trim window. Cancel leaves the task untouched. A running task can be trimmed too; after confirming, it extracts again from the start.</span></p>
+            </li>
+            <li>
+              <strong><span class="lang-zh">画面预览尽量能放</span><span class="lang-en">Preview that tries to keep up</span></strong>
+              <p><span class="lang-zh">MP4/M4V 中的常见编码直接播放；其他 H.264 源尝试无损重封装；再不行才生成 854×480 的 H.264/AAC 临时代理。预览只影响编辑体验，不影响最终区间。</span><span class="lang-en">Common MP4/M4V codecs play directly; other H.264 sources are remuxed without re-encoding; only then is a temporary 854×480 H.264/AAC proxy created. Playback is an editing aid, not the extracted output.</span></p>
+            </li>
+          </ul>
+          <div class="chips" aria-hidden="true">
+            <span class="chip">SPLIT</span><span class="chip">MULTI-SELECT</span><span class="chip">DELETE</span><span class="chip">UNDO / REDO</span><span class="chip">SEAMLESS CONCAT</span>
+          </div>
+        </div>
+
+        <figure class="shot-panel">
+          <img class="lang-zh" src="site-assets/trim-zh.webp" width="1530" height="1020" loading="lazy" decoding="async" alt="AudioGrab 中文裁剪窗口：预览画面、原片时间轴、保留片段列表和确认裁剪按钮">
+          <img class="lang-en" src="site-assets/trim-en.webp" width="1530" height="1020" loading="lazy" decoding="async" alt="AudioGrab English trim window: video preview, source-time timeline, kept segment list and Apply trim button">
+          <figcaption>
+            <span><span class="lang-zh">裁剪窗口 / 原片时间轴 + 保留片段</span><span class="lang-en">Trim window / source-time timeline + kept segments</span></span>
+            <span>REAL UI · v1.0.0</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tech">
+    <div class="shell">
+      <div class="section-head">
+        <p class="sec-kicker">03 / <span class="lang-zh">技术选型</span><span class="lang-en">UNDER THE HOOD</span></p>
+        <div>
+          <h2><span class="lang-zh">原生窗口，而不是<br>把浏览器装进程序里。</span><span class="lang-en">Native windows, not<br>a browser inside the app.</span></h2>
+          <p class="sec-lede"><span class="lang-zh">这个工具只需要一个列表、一条设置栏和一个时间轴。技术选择围绕更小的依赖、可控的子进程，以及只编码一次的输出链路展开。</span><span class="lang-en">This tool needs a list, a settings row and a timeline. The technical choices are about a smaller dependency surface, a child process that can be killed cleanly, and an output path that encodes once.</span></p>
+        </div>
+      </div>
+
+      <div class="tech-grid">
+        <article class="tech">
+          <span class="tech-k">01 / UI STACK</span>
+          <h3><span class="lang-zh">WinForms 主窗口 + WPF 裁剪窗口</span><span class="lang-en">WinForms main window + WPF trim window</span></h3>
+          <p><span class="lang-zh">任务列表、输出目录、并发选择器、状态栏都是 WinForms 原生控件；裁剪窗口用 WPF <span class="inline-code">MediaElement</span> 播放预览，时间轴是自绘控件的宿主。没有 Electron、Tauri 或 WebView2：这个工具不需要跨平台 UI，减少浏览器运行时后，启动路径和依赖面更小，代价是两套 UI 生命周期需要单独约束。</span><span class="lang-en">The task list, output folder, concurrency selector and status bar are native WinForms controls. The trim window uses WPF <span class="inline-code">MediaElement</span> for preview, with a custom-drawn timeline hosted inside it. There is no Electron, Tauri or WebView2: the tool needs no cross-platform UI, and skipping a browser runtime keeps the startup path and dependency surface small. The cost is two UI lifetimes that need explicit handling.</span></p>
+        </article>
+        <article class="tech wide">
+          <span class="tech-k">02 / TRIM PIPELINE</span>
+          <h3><span class="lang-zh">裁剪不生成中间视频</span><span class="lang-en">Trimming never writes an intermediate video</span></h3>
+          <p><span class="lang-zh">常见做法是“先裁视频、再提音频”，这会先解码、重编码并写出一份裁剪后的视频。AudioGrab 把保留片段直接作为 FFmpeg 音频滤镜图的输入；音频只编码一次，片段顺序按原视频时间维护。</span><span class="lang-en">The usual route trims the video first, then extracts audio: decode, re-encode and write a trimmed video on the way. AudioGrab feeds the kept ranges straight into an FFmpeg audio filter graph. Audio is encoded once, and segment order stays in original video time.</span></p>
+          <pre class="code" aria-label="FFmpeg audio filter graph example">[0:a:0]atrim=start=0:end=3,asetpts=PTS-STARTPTS[a0];
+[0:a:0]atrim=start=5:end=7,asetpts=PTS-STARTPTS[a1];
+[a0][a1]concat=n=2:v=0:a=1[aout]</pre>
+        </article>
+        <article class="tech">
+          <span class="tech-k">03 / FFMPEG</span>
+          <h3><span class="lang-zh">一个 ffmpeg.exe，进程隔离</span><span class="lang-en">One ffmpeg.exe, isolated in its own process</span></h3>
+          <p><span class="lang-zh">探测和导出都交给外面的 <span class="inline-code">ffmpeg.exe</span>，不依赖 ffprobe，也不把 libav 编进主进程。取消任务时直接终止进程树；后台 FFmpeg 以低优先级运行；导出先写 <span class="inline-code">~ag_*.part.mp3</span>，校验成功后再原子替换同名文件。</span><span class="lang-en">Probing and export both go through an external <span class="inline-code">ffmpeg.exe</span>. No ffprobe, no libav in the main process. Cancelling kills the process tree; background FFmpeg runs at low priority; output goes to <span class="inline-code">~ag_*.part.mp3</span> first and replaces a same-name file atomically only after verification.</span></p>
+        </article>
+        <article class="tech">
+          <span class="tech-k">04 / TIMELINE</span>
+          <h3><span class="lang-zh">时间轴按原片坐标显示</span><span class="lang-en">A timeline in source coordinates</span></h3>
+          <p><span class="lang-zh">灰色段就是删除或裁掉的内容。拖首尾手柄等于修改边界，删除任意多段后不重算其他片段的位置。播放时定时器发现播放头进入删除区，就直接跳到下一保留段的起点。</span><span class="lang-en">Gray bands are what was removed. Dragging a handle moves a boundary; deleting segments never recalculates the other positions. During playback, a timer notices when the playhead enters a removed range and jumps to the next kept segment.</span></p>
+        </article>
+        <article class="tech">
+          <span class="tech-k">05 / PREVIEW</span>
+          <h3><span class="lang-zh">兼容预览，不靠系统解码器硬猜</span><span class="lang-en">Preview with a fallback chain</span></h3>
+          <p><span class="lang-zh">MP4/M4V 中的 H.264 与 AAC、MP3、MP2、AC-3、E-AC-3、ALAC 直接播放；其他容器中的 H.264 先尝试 <span class="inline-code">-c copy</span> 重封装为带 faststart 的临时 MP4；再不行才用 libx264 veryfast / CRF 28 生成 854×480 的 H.264 + AAC 128 kbps 代理。临时代理在系统临时目录的 <span class="inline-code">AudioGrab\Preview</span>，退出时清理，启动时也会清掉残留。</span><span class="lang-en">H.264 and AAC, MP3, MP2, AC-3, E-AC-3 and ALAC in MP4/M4V play directly. H.264 in other containers is first remuxed with <span class="inline-code">-c copy</span> into a faststart MP4. Only if that fails is a temporary 854×480 H.264 + AAC 128 kbps proxy made with libx264 veryfast / CRF 28. Proxies live under <span class="inline-code">AudioGrab\Preview</span> in the temp folder, cleaned on exit and on the next start.</span></p>
+        </article>
+        <article class="tech">
+          <span class="tech-k">06 / LOCALIZATION</span>
+          <h3><span class="lang-zh">一份资源表，不是两套界面</span><span class="lang-en">One resource table, not two interfaces</span></h3>
+          <p><span class="lang-zh">中英文案放在键集相同的 JSON 资源中（各 213 个键）。缺失键先回退到另一种语言再回退到键名，不会异常或空白。错误和任务状态保存的是 <span class="inline-code">LocalizedText</span> 的键和参数，等绘制时才解析，所以已有状态也会随语言切换立即更新。Windows 自带的 MessageBox、文件选择器和右键菜单使用系统语言，因此程序自绘了同风格的消息框、文件/文件夹选择器、命名输入框和文本框菜单。</span><span class="lang-en">Copy lives in two JSON catalogs with identical key sets (213 keys each). A missing key falls back to the other language, then to the key name itself, never to an exception or a blank. Errors and task states store <span class="inline-code">LocalizedText</span> keys and arguments and resolve them at draw time, so existing status also follows a language switch. Because Windows MessageBox, file pickers and text-box menus use the OS language, the app draws its own message box, file/folder picker, name input and text-box menu in the same native style.</span></p>
+        </article>
+      </div>
+
+      <div class="compare">
+        <div class="compare-head">
+          <p class="sec-kicker">SCOPE / <span class="lang-zh">与同类工具的差别</span><span class="lang-en">HOW IT DIFFERS</span></p>
+          <h3><span class="lang-zh">它不是通用转码器。</span><span class="lang-en">It is not a general transcoder.</span></h3>
+          <p><span class="lang-zh">AudioGrab 只做“批量视频进、同名 MP3 出”这一条路；裁剪是音频提取前的预处理，不是视频剪辑。下面这些工具在各自范围内更强，差别也说明了你是否需要 AudioGrab。</span><span class="lang-en">AudioGrab does one path: batch videos in, same-name MP3 out. Trimming is preprocessing for audio extraction, not video editing. The tools below are stronger at what they do; the differences tell you whether AudioGrab fits.</span></p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><span class="lang-zh">方案</span><span class="lang-en">Tool</span></th>
+                <th><span class="lang-zh">主要定位</span><span class="lang-en">Focus</span></th>
+                <th><span class="lang-zh">与 AudioGrab 的差别</span><span class="lang-en">Difference from AudioGrab</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AudioGrab</td>
+                <td><span class="lang-zh">拖入视频 → 同名 MP3；可选裁剪后提取</span><span class="lang-en">Drop video → same-name MP3; optional trim before extraction</span></td>
+                <td><span class="lang-zh">聚焦批量视频入库和音频产物，裁剪编辑只作用于音频提取，不承担视频输出。</span><span class="lang-en">Focused on batch ingest and the audio artifact; trimming only shapes the audio extraction, never a video output.</span></td>
+              </tr>
+              <tr>
+                <td>HandBrake</td>
+                <td><span class="lang-zh">通用视频转码器</span><span class="lang-en">General video transcoder</span></td>
+                <td><span class="lang-zh">编码、容器、滤镜和预设更完整；不是“拖入即得到同名 MP3”的单步骤流程，也没有按任意多个保留片段直接拼接音频的交互。</span><span class="lang-en">Far more codecs, containers, filters and presets. It is not a one-step drop-to-same-name-MP3 flow, and does not turn any number of kept ranges into one audio output.</span></td>
+              </tr>
+              <tr>
+                <td>LosslessCut</td>
+                <td><span class="lang-zh">视频无损剪切与合并</span><span class="lang-en">Lossless video cut and merge</span></td>
+                <td><span class="lang-zh">视频切分、合并能力更强且跨平台；不以批量提取 MP3 为中心，也不把裁剪结果直接作为音频提取输入。</span><span class="lang-en">Stronger video cut/merge and cross-platform. It is not centered on batch MP3 extraction and does not feed trimmed ranges straight into an audio extraction.</span></td>
+              </tr>
+              <tr>
+                <td>Audacity</td>
+                <td><span class="lang-zh">音频编辑</span><span class="lang-en">Audio editing</span></td>
+                <td><span class="lang-zh">适合波形级后期处理；没有视频画面预览和批量视频入库队列。</span><span class="lang-en">Built for waveform-level editing; no video preview and no batch video ingest queue.</span></td>
+              </tr>
+              <tr>
+                <td><span class="lang-zh">在线转换器</span><span class="lang-en">Online converters</span></td>
+                <td><span class="lang-zh">浏览器内转换文件</span><span class="lang-en">Convert files in a browser</span></td>
+                <td><span class="lang-zh">需要上传；通常只有首尾裁剪，不提供多段删除后拼接的本地工作流，离线场景不可用。</span><span class="lang-en">Requires an upload; usually offers only head/tail trimming, not a local multi-delete workflow, and cannot work offline.</span></td>
+              </tr>
+              <tr>
+                <td>FFmpeg CLI</td>
+                <td><span class="lang-zh">通用音视频处理</span><span class="lang-en">General audio/video processing</span></td>
+                <td><span class="lang-zh">能力最完整；队列、时间轴、逐项状态、错误说明和重试都需要自己组合命令或另写脚本。</span><span class="lang-en">The most capable option; the queue, timeline, per-file status, error messages and retry all take hand-written commands or another script.</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="download">
+    <div class="shell">
+      <div class="section-head">
+        <p class="sec-kicker">04 / <span class="lang-zh">下载</span><span class="lang-en">DOWNLOAD</span></p>
+        <div>
+          <h2><span class="lang-zh">解压，运行，拖入。</span><span class="lang-en">Unzip. Run. Drop.</span></h2>
+          <p class="sec-lede"><span class="lang-zh">发布包附带 FFmpeg 与自包含的 .NET 运行时，不需要安装运行时、预装 FFmpeg 或管理员权限。保持 <span class="inline-code">AudioGrab.exe</span> 与 <span class="inline-code">ffmpeg\ffmpeg.exe</span> 的相对位置即可。</span><span class="lang-en">The release bundles FFmpeg and a self-contained .NET runtime. No runtime install, no separate FFmpeg install, no admin rights. Keep <span class="inline-code">AudioGrab.exe</span> and <span class="inline-code">ffmpeg\ffmpeg.exe</span> in their relative positions.</span></p>
+        </div>
+      </div>
+
+      <div class="download-panel">
+        <div>
+          <p class="dl-kicker">WINDOWS 10 / 11 · x64 · MIT · v1.0.0</p>
+          <h3><span class="lang-zh">第一次使用，从这里开始。</span><span class="lang-en">Start here on the first run.</span></h3>
+          <p class="dl-intro"><span class="lang-zh">在 Windows 11（10.0.26200，中文、150% 缩放）上验证过下面的流程。</span><span class="lang-en">This flow was verified on Windows 11 (10.0.26200, Chinese display language, 150% scaling).</span></p>
+          <ol class="steps">
+            <li><span class="lang-zh">从 <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a> 下载 <code>AudioGrab-v1.0.0-win-x64.zip</code>，解压到任意目录。</span><span class="lang-en">Download <code>AudioGrab-v1.0.0-win-x64.zip</code> from <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a> and unzip it anywhere.</span></li>
+            <li><span class="lang-zh">运行 <code>AudioGrab.exe</code>。不需要安装 .NET 运行时，也不需要管理员权限。</span><span class="lang-en">Run <code>AudioGrab.exe</code>. No .NET runtime install and no administrator rights are needed.</span></li>
+            <li><span class="lang-zh">把一个或多个视频拖到窗口上方的大区域，处理立即开始。需要精剪时，选中任务并点击“裁剪…”。</span><span class="lang-en">Drop one or more videos on the large area at the top; processing starts immediately. For a tighter cut, select a task and click “Trim…”.</span></li>
+            <li><span class="lang-zh">音频默认保存到源视频所在目录，文件名与源视频相同、扩展名为 <code>.mp3</code>。输出目录和并发数在窗口顶部设置。</span><span class="lang-en">Audio lands beside the source video with the same name and a <code>.mp3</code> extension. Output folder and concurrency sit at the top of the window.</span></li>
+          </ol>
+          <p class="limits-foot"><span class="lang-zh">语言、输出目录、并发数保存在 <code>%LocalAppData%\AudioGrab\settings.json</code>。删除它后再次启动，会重新按 Windows 显示语言判定中文或英文。</span><span class="lang-en">Language, output folder and concurrency are stored in <code>%LocalAppData%\AudioGrab\settings.json</code>. Delete it and the next launch detects Chinese or English from the Windows display language again.</span></p>
+        </div>
+        <div class="download-side">
+          <div class="req-grid">
+            <div class="req">
+              <span>OS</span>
+              <strong>Windows 10 / 11</strong>
+              <small><span class="lang-zh">仅 x64，Windows 11 实测</span><span class="lang-en">x64 only; verified on Windows 11</span></small>
+            </div>
+            <div class="req">
+              <span>RUNTIME</span>
+              <strong><span class="lang-zh">自包含 .NET 10</span><span class="lang-en">Self-contained .NET 10</span></strong>
+              <small><span class="lang-zh">不需要安装运行时</span><span class="lang-en">No runtime install</span></small>
+            </div>
+            <div class="req">
+              <span>FFMPEG</span>
+              <strong>9.0.2 essentials</strong>
+              <small><span class="lang-zh">随包提供，约 105 MB</span><span class="lang-en">bundled, about 105 MB</span></small>
+            </div>
+            <div class="req">
+              <span>NETWORK</span>
+              <strong><span class="lang-zh">不需要</span><span class="lang-en">Not required</span></strong>
+              <small><span class="lang-zh">离线运行，不上传文件</span><span class="lang-en">Offline; files are never uploaded</span></small>
+            </div>
+          </div>
+          <div class="download-actions">
+            <a class="btn primary" href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/releases/download/v1.0.0/AudioGrab-v1.0.0-win-x64.zip" target="_blank" rel="noopener">
+              <span class="lang-zh">下载 Windows 版</span><span class="lang-en">Download for Windows</span><span class="arrow" aria-hidden="true">↓</span>
+            </a>
+            <a class="btn ghost" href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/releases" target="_blank" rel="noopener">
+              <span class="lang-zh">Release 说明</span><span class="lang-en">Release notes</span><span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <p class="dl-small">AudioGrab-v1.0.0-win-x64.zip<br>SHA256 / SOURCE ZIP → GITHUB RELEASES</p>
+        </div>
+      </div>
+
+      <div class="limits">
+        <h3><span class="lang-zh">诚实的限制</span><span class="lang-en">Honest limitations</span></h3>
+        <p class="limits-note"><span class="lang-zh">它只做音频提取，不试图替代视频编辑器。下面这些边界在 README 中也逐条写明。</span><span class="lang-en">It extracts audio and does not try to replace a video editor. These boundaries are also listed in the README.</span></p>
+        <ul class="limits-grid">
+          <li><span class="lang-zh">仅 Windows 10/11 x64；没有 Linux、macOS、ARM 或 32 位版本。</span><span class="lang-en">Windows 10/11 x64 only; no Linux, macOS, ARM or 32-bit builds.</span></li>
+          <li><span class="lang-zh">只输出 MP3：192 kbps、双声道、ID3v2.3，不能选 AAC、FLAC、WAV、码率或声道布局，也不复制完整源元数据。</span><span class="lang-en">MP3 only: 192 kbps, stereo, ID3v2.3. No AAC, FLAC, WAV, bitrate or channel-layout choices, and no full source metadata copy.</span></li>
+          <li><span class="lang-zh">裁剪只作用于音频提取，不能导出裁剪后的视频，也没有字幕、滤镜或逐帧精确剪切。</span><span class="lang-en">Trimming shapes audio extraction only. No trimmed video export, subtitles, filters or frame-accurate cuts.</span></li>
+          <li><span class="lang-zh">切点受 FFmpeg 音频时间与 MP3 编码帧影响，不是样本级无损；每段至少保留 0.1 秒，不能删到一段不剩。</span><span class="lang-en">Cut points depend on FFmpeg audio timing and MP3 frames, not sample-accurate lossless edits. Each segment keeps at least 0.1 seconds and all segments cannot be deleted.</span></li>
+          <li><span class="lang-zh">长视频或复杂编码的首次预览可能要等；预览失败不影响直接提取音频，但裁剪窗口可能没有画面。</span><span class="lang-en">First preview of a long or unusual video may take a while. Preview failure does not block audio extraction, but the trim window may show no picture.</span></li>
+          <li><span class="lang-zh">任务列表只在本次会话保存；关闭程序后队列与裁剪选择不会恢复。只有输出目录、并发数和语言被持久化。</span><span class="lang-en">The task list is session-only. Closing the app does not restore the queue or trim selections. Only output folder, concurrency and language are persisted.</span></li>
+          <li><span class="lang-zh">24 种扩展名只按扩展名接受并由 FFmpeg 探测；自动化样例只有 H.264/AAC MP4 和无音轨 MPEG-4 AVI 两个。DRM、损坏或无音轨文件会失败并给出原因。</span><span class="lang-en">The 24 extensions are accepted by name and probed by FFmpeg; automated fixtures cover only an H.264/AAC MP4 and a video-only MPEG-4 AVI. DRM, corrupt or silent files fail with a reason.</span></li>
+          <li><span class="lang-zh">默认同名输出会覆盖输出目录中已有的 <code>.mp3</code>；失败不留半成品，但成功覆盖前不会询问。不扫描文件夹，也不支持命令行批处理。</span><span class="lang-en">A same-name output overwrites an existing <code>.mp3</code>; failures leave no partial file, but a successful overwrite does not ask first. No folder recursion or CLI batch mode.</span></li>
+          <li><span class="lang-zh">这是未签名的便携程序；没有安装包、自动更新或数字签名。随包 FFmpeg 约 105 MB，带来 GPLv3 再分发义务。</span><span class="lang-en">This is an unsigned portable app: no installer, auto-update or code signing. Bundled FFmpeg adds about 105 MB and GPLv3 redistribution obligations.</span></li>
+          <li><span class="lang-zh">界面只有中文和 English。非中文系统的首次判定由文化名单元测试覆盖，未在真实英文 Windows 上逐项走查；内置选择器没有快速访问、搜索或网络位置导航。</span><span class="lang-en">The UI has only Chinese and English. Non-Chinese first-run detection is covered by culture-name unit tests, not a full walkthrough on an English Windows install. The built-in picker has no quick access, search or network locations.</span></li>
+        </ul>
+        <p class="limits-foot"><span class="lang-zh">AudioGrab 自身代码以 MIT 许可发布；随附 FFmpeg 按 GPLv3 分发。来源、许可与再分发说明见 <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">THIRD_PARTY_NOTICES.md</a>。</span><span class="lang-en">AudioGrab code is MIT-licensed; the bundled FFmpeg is distributed under GPLv3. Sources, licenses and redistribution notes are in <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">THIRD_PARTY_NOTICES.md</a>.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="quality">
+    <div class="shell">
+      <div class="section-head">
+        <p class="sec-kicker">05 / <span class="lang-zh">测试与质量</span><span class="lang-en">TESTS &amp; QUALITY</span></p>
+        <div>
+          <h2><span class="lang-zh">放证据，不放形容词。</span><span class="lang-en">Evidence, not adjectives.</span></h2>
+          <p class="sec-lede"><span class="lang-zh">验证环境：Windows 11 x64 10.0.26200（中文、150% 缩放）、.NET SDK 10.0.403、FFmpeg 9.0.2 essentials。下面的数字与 <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor#测试与质量" target="_blank" rel="noopener">README 的测试与质量</a> 一节一致。</span><span class="lang-en">Environment: Windows 11 x64 10.0.26200 (Chinese, 150% scaling), .NET SDK 10.0.403, FFmpeg 9.0.2 essentials. The numbers below match the <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor#tests-and-quality" target="_blank" rel="noopener">Tests &amp; quality section of the README</a>.</span></p>
+        </div>
+      </div>
+
+      <div class="quality-metrics">
+        <div class="metric"><strong>62/62</strong><span><span class="lang-zh">自动化检查</span><span class="lang-en">automated checks</span></span><small><span class="lang-zh">35 项核心 + 27 项本地化</span><span class="lang-en">35 core + 27 localization</span></small></div>
+        <div class="metric"><strong>12/12</strong><span><span class="lang-zh">发布版冒烟</span><span class="lang-en">release smoke checks</span></span><small><span class="lang-zh">全新目录、全新设置</span><span class="lang-en">clean folder, clean settings</span></small></div>
+        <div class="metric"><strong>213/213</strong><span><span class="lang-zh">双语资源键</span><span class="lang-en">bilingual resource keys</span></span><small><span class="lang-zh">中英键集一致</span><span class="lang-en">identical key sets</span></small></div>
+        <div class="metric"><strong>0</strong><span><span class="lang-zh">Release 构建警告</span><span class="lang-en">Release build warnings</span></span><small><span class="lang-zh">warnings-as-errors</span><span class="lang-en">warnings-as-errors</span></small></div>
+      </div>
+
+      <div class="quality-grid">
+        <div>
+          <h3><span class="lang-zh">标准测试</span><span class="lang-en">Standard tests</span></h3>
+          <p class="q-lede"><span class="lang-zh">软件该有的测试类型与本项目的实际结果。</span><span class="lang-en">The usual test layers and what they actually returned here.</span></p>
+          <div class="table-wrap">
+            <table class="quality-table">
+              <thead>
+                <tr>
+                  <th><span class="lang-zh">测试类型</span><span class="lang-en">Test type</span></th>
+                  <th><span class="lang-zh">内容</span><span class="lang-en">What it covers</span></th>
+                  <th><span class="lang-zh">结果</span><span class="lang-en">Result</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="lang-zh">自动化逻辑与集成测试</span><span class="lang-en">Automated logic &amp; integration</span></td>
+                  <td><span class="lang-zh"><code>tests/AudioGrab.Tests</code>：35 项核心检查 + 27 项本地化检查</span><span class="lang-en"><code>tests/AudioGrab.Tests</code>: 35 core checks + 27 localization checks</span></td>
+                  <td><span class="lang-zh">62/62 通过</span><span class="lang-en">62/62 passed</span></td>
+                </tr>
+                <tr>
+                  <td><span class="lang-zh">发布版冒烟测试</span><span class="lang-en">Release smoke test</span></td>
+                  <td><span class="lang-zh">解压发布版到全新目录、使用全新设置目录：首次中文判定、持久化、切换英文、真实 MP3 提取、裁剪窗口打开/关闭、正常退出</span><span class="lang-en">Unzip to a clean folder with clean settings: first-run Chinese detection, persistence, switch to English, real MP3 extraction, trim window open/close, clean exit</span></td>
+                  <td><span class="lang-zh">12/12 通过</span><span class="lang-en">12/12 passed</span></td>
+                </tr>
+                <tr>
+                  <td><span class="lang-zh">界面走查</span><span class="lang-en">UI walkthrough</span></td>
+                  <td><span class="lang-zh">Windows 11 中文环境：主窗口与裁剪窗口即时切换、首启检测、重启保持、删除配置重检、文件/文件夹/命名/消息自绘对话框、文本框右键菜单、中文与带空格路径</span><span class="lang-en">Windows 11 Chinese environment: live switching in main and trim windows, first-run detection, restart persistence, re-detection after deleting settings, custom file/folder/name/message dialogs, text-box context menu, Chinese and spaced paths</span></td>
+                  <td><span class="lang-zh">全部通过</span><span class="lang-en">all passed</span></td>
+                </tr>
+                <tr>
+                  <td>CI</td>
+                  <td><span class="lang-zh"><code>windows-latest</code> 上安装 FFmpeg、按 warnings-as-errors 构建并运行 62 项检查（<a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/actions/workflows/ci.yml" target="_blank" rel="noopener">workflow</a>）</span><span class="lang-en">Installs FFmpeg on <code>windows-latest</code>, builds with warnings-as-errors and runs the 62 checks (<a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/actions/workflows/ci.yml" target="_blank" rel="noopener">workflow</a>)</span></td>
+                  <td><span class="lang-zh">绿色</span><span class="lang-en">green</span></td>
+                </tr>
+                <tr>
+                  <td><span class="lang-zh">静态检查</span><span class="lang-en">Static checks</span></td>
+                  <td><span class="lang-zh">Release 构建 0 警告；中英资源各 213 键；界面源码无硬编码中文 UI 文案；无系统 MessageBox / 文件对话框残留</span><span class="lang-en">Release build has 0 warnings; 213 keys per language; no hardcoded Chinese UI copy in the UI source; no system MessageBox / file-dialog calls left</span></td>
+                  <td><span class="lang-zh">通过</span><span class="lang-en">passed</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="quality-source"><span class="lang-zh">自动化检查命令：<code>dotnet run --project tests\AudioGrab.Tests\AudioGrab.Tests.csproj -c Release</code></span><span class="lang-en">Automated check command: <code>dotnet run --project tests\AudioGrab.Tests\AudioGrab.Tests.csproj -c Release</code></span></p>
+        </div>
+        <div>
+          <h3><span class="lang-zh">这个项目特有的验证</span><span class="lang-en">Checks specific to this project</span></h3>
+          <ul class="project-checks">
+            <li><strong><span class="lang-zh">真实 FFmpeg 输出链路。</span><span class="lang-en">A real FFmpeg output path.</span></strong> <span class="lang-zh">合成夹具 <code>sample10s.mp4</code>（H.264/AAC，10 秒）全量提取得到 10.00 秒 MP3；五段中删除 B、D 后输出 6.00 秒；裁头尾输出 8.00 秒。时长都在 0.25 秒断言容差内；无音轨 AVI 按预期失败并给出原因。</span><span class="lang-en">The synthetic <code>sample10s.mp4</code> (H.264/AAC, 10 s) extracts to a 10.00 s MP3. Splitting into five parts, deleting B and D yields 6.00 s; trimming head and tail yields 8.00 s, all within the 0.25 s test tolerance. The video-only AVI fails with the expected reason.</span></li>
+            <li><strong><span class="lang-zh">裁剪与输出顺序。</span><span class="lang-en">Trim order and output order.</span></strong> <span class="lang-zh">覆盖多段删除、首尾裁剪、撤销恢复、非法分割拒绝、预览直放/代理生成/临时清理，以及进度达到 100% 和临时分片清理。</span><span class="lang-en">Covers multi-segment deletion, head/tail trimming, undo, rejected splits, direct preview / proxy generation / temp cleanup, 100% progress, and partial-file cleanup.</span></li>
+            <li><strong><span class="lang-zh">双语状态在切换后保持一致。</span><span class="lang-en">Bilingual state survives a switch.</span></strong> <span class="lang-zh">213/213 键匹配；缺键回退；文化名 zh-CN、zh-SG、zh-TW、zh-HK、zh-MO、zh-Hant 选中文，en-US、ja-JP、de-DE、fr-FR 选英文；首启落盘、手动保持、删除配置重检、已保存错误按新语言重解析。</span><span class="lang-en">213/213 keys match; missing keys fall back; culture names zh-CN, zh-SG, zh-TW, zh-HK, zh-MO and zh-Hant choose Chinese while en-US, ja-JP, de-DE and fr-FR choose English; first-run persistence, manual choice persistence, re-detection after deleting settings, and stored errors re-resolve in the new language.</span></li>
+            <li><strong><span class="lang-zh">界面占用观测。</span><span class="lang-en">Observed working set.</span></strong> <span class="lang-zh">一次 Windows 11 实测中，主窗口空载约 66–80 MB，3 个并发任务启动时约 90 MB。该数字是进程工作集之和，受系统、媒体复杂度和阶段影响，不是内存上限或性能基准。</span><span class="lang-en">In one Windows 11 observation the idle main window was about 66–80 MB and three starting tasks were about 90 MB. These are summed process working sets and vary with the system, media and phase; they are not an upper bound or a benchmark.</span></li>
+          </ul>
+          <p class="not-covered"><span class="lang-zh">未覆盖：长时间压力/泄漏测试、磁盘满或权限拒绝故障注入、多显示器/高对比度/屏幕阅读器专项测试、非中文 Windows 上的完整界面走查；UI 自动化不在 CI 中运行。测试夹具全部是合成数据。</span><span class="lang-en">Not covered: long stress/leak runs, disk-full or permission-denied fault injection, multi-monitor/high-contrast/screen-reader checks, or a full UI walkthrough on a non-Chinese Windows install. UI automation does not run in CI. All fixtures are synthetic.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="search">
+    <div class="shell">
+      <div class="section-head">
+        <p class="sec-kicker">06 / <span class="lang-zh">适用场景</span><span class="lang-en">WHO IT IS FOR</span></p>
+        <div>
+          <h2><span class="lang-zh">如果你正在寻找……</span><span class="lang-en">If you are looking for…</span></h2>
+          <p class="sec-lede"><span class="lang-zh">下面这些具体的问题，就是 AudioGrab 想解决的。</span><span class="lang-en">These are the concrete questions AudioGrab is built around.</span></p>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <p class="lang-zh">如果你在找：<strong>Windows 上把视频转成 MP3 的免费离线小工具</strong>；不用把文件上传到在线转换网站；能一次拖入多个视频并按顺序排队提取音频；可以在提取前<strong>分割视频、删掉几段、裁掉开头或结尾</strong>，再直接把保留部分的声音拼成一个 MP3 的桌面软件——AudioGrab 面向的正是这些场景。</p>
+        <p class="lang-en">If you are looking for a <strong>free offline Windows tool to convert video to MP3</strong>, an alternative to online converters that makes you upload files, an app that queues multiple videos in order, or a way to <strong>split a video, delete several parts, trim the start or end</strong>, and turn only the audio you kept into one MP3, AudioGrab is for those cases.</p>
+      </div>
+
+      <div class="cta">
+        <div class="cta-copy">
+          <p class="cta-kicker">STAR / <span class="lang-zh">如果它帮上了忙</span><span class="lang-en">IF IT SAVED YOU A STEP</span></p>
+          <h3><span class="lang-zh">如果它省下了你一次上传或转码，欢迎给仓库点个 Star。</span><span class="lang-en">If it saves you an upload or a transcode, a GitHub star helps.</span></h3>
+          <p class="cta-note"><span class="lang-zh">个人项目，会持续维护，认真看 issue，欢迎反馈；不承诺响应时限。</span><span class="lang-en">A personal project. I maintain it, read issues carefully, and welcome feedback; no response-time promise.</span></p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn primary" href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor" target="_blank" rel="noopener">
+            <span class="lang-zh">去 GitHub 看看</span><span class="lang-en">View on GitHub</span><span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="btn ghost" href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/releases/download/v1.0.0/AudioGrab-v1.0.0-win-x64.zip" target="_blank" rel="noopener">
+            <span class="lang-zh">下载 v1.0.0</span><span class="lang-en">Download v1.0.0</span><span class="arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="shell">
+    <div class="foot-main">
+      <div class="foot-brand">
+        <img src="site-assets/icon.png" width="28" height="28" alt="">
+        <p><strong>AudioGrab</strong><span class="lang-zh">把视频拖进窗口，只留下音频。</span><span class="lang-en">Drop a video. Keep the audio.</span></p>
+      </div>
+      <nav class="foot-links" aria-label="页脚链接">
+        <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/releases" target="_blank" rel="noopener">Releases ↗</a>
+        <a href="https://github.com/Yang-YTY123/audiograb-video-audio-extractor/issues" target="_blank" rel="noopener">Issues ↗</a>
+        <a href="https://yang-yty123.github.io/" target="_blank" rel="noopener"><span class="lang-zh">阿杨的小窝</span><span class="lang-en">Ayang's home</span> ↗</a>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 AudioGrab · MIT License · v1.0.0 · FFmpeg GPLv3</span>
+      <span><span class="lang-zh">手写静态页 / 无框架 / 无统计</span><span class="lang-en">Hand-written static page / no framework / no analytics</span></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var metaTheme = document.querySelector('meta[name="theme-color"]');
+  var metaDescription = document.querySelector('meta[name="description"]');
+  var metaOgTitle = document.querySelector('meta[property="og:title"]');
+  var metaOgDescription = document.querySelector('meta[property="og:description"]');
+  var metaOgLocale = document.querySelector('meta[property="og:locale"]');
+  var metaTwitterTitle = document.querySelector('meta[name="twitter:title"]');
+  var metaTwitterDescription = document.querySelector('meta[name="twitter:description"]');
+
+  function read(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function store(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) {}
+  }
+
+  /* Language ------------------------------------------------------------- */
+  var langButton = document.getElementById('lang-toggle');
+  var copy = {
+    zh: {
+      title: 'AudioGrab — 把视频拖进窗口，只留下音频',
+      description: 'AudioGrab 是一个免费的离线 Windows 桌面工具：视频拖入立即提取同名 MP3，支持批量队列、多段裁剪无缝拼接、失败重试与中英双语界面。',
+      toLight: '切换到浅色模式',
+      toDark: '切换到深色模式'
+    },
+    en: {
+      title: 'AudioGrab — Drop a video, keep the audio',
+      description: 'A free, offline Windows desktop tool that turns dropped videos into matching MP3 files. Batch queue, multi-segment trim with seamless concat, retry and a bilingual UI. No uploads; FFmpeg is bundled.',
+      toLight: 'Switch to light mode',
+      toDark: 'Switch to dark mode'
+    }
+  };
+
+  var themeButton = document.getElementById('theme-toggle');
+  var themeIcon = document.getElementById('theme-icon');
+  var sunIcon = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M21.5 12h-2M4.5 12h-2M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4M18.7 18.7l-1.4-1.4M6.7 6.7 5.3 5.3"/>';
+  var moonIcon = '<path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8 8.5 8.5 0 1 0 20.2 14.8Z"/>';
+
+  function themeLabel() {
+    var texts = copy[root.dataset.lang === 'en' ? 'en' : 'zh'];
+    return root.dataset.theme === 'light' ? texts.toDark : texts.toLight;
+  }
+  function refreshThemeButton() {
+    if (!themeButton) return;
+    var label = themeLabel();
+    themeButton.setAttribute('aria-label', label);
+    themeButton.setAttribute('title', label);
+    if (themeIcon) themeIcon.innerHTML = root.dataset.theme === 'light' ? moonIcon : sunIcon;
+  }
+
+  function applyLanguage(lang, remember) {
+    var next = lang === 'en' ? 'en' : 'zh';
+    root.dataset.lang = next;
+    root.lang = next === 'en' ? 'en' : 'zh-CN';
+    if (langButton) {
+      langButton.textContent = next === 'en' ? '中文' : 'EN';
+      langButton.setAttribute('aria-label', next === 'en' ? '切换到中文' : 'Switch to English');
+      langButton.setAttribute('lang', next === 'en' ? 'zh-CN' : 'en');
+    }
+    document.title = copy[next].title;
+    if (metaDescription) metaDescription.setAttribute('content', copy[next].description);
+    if (metaOgTitle) metaOgTitle.setAttribute('content', copy[next].title);
+    if (metaOgDescription) metaOgDescription.setAttribute('content', copy[next].description);
+    if (metaOgLocale) metaOgLocale.setAttribute('content', next === 'en' ? 'en_US' : 'zh_CN');
+    if (metaTwitterTitle) metaTwitterTitle.setAttribute('content', copy[next].title);
+    if (metaTwitterDescription) metaTwitterDescription.setAttribute('content', copy[next].description);
+    if (remember) store('audiograb-lang', next);
+    var url = new URL(window.location.href);
+    if (next === 'en') url.searchParams.set('lang', 'en');
+    else url.searchParams.delete('lang');
+    try { window.history.replaceState(null, '', url.pathname + (url.search ? url.search : '') + url.hash); } catch (e) {}
+    refreshThemeButton();
+  }
+
+  applyLanguage(root.dataset.lang, false);
+  if (langButton) {
+    langButton.addEventListener('click', function () {
+      applyLanguage(root.dataset.lang === 'en' ? 'zh' : 'en', true);
+    });
+  }
+
+  /* Theme ---------------------------------------------------------------- */
+  function applyTheme(theme, remember) {
+    var next = theme === 'light' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    root.style.colorScheme = next;
+    if (metaTheme) metaTheme.setAttribute('content', next === 'light' ? '#f3f7fb' : '#07111f');
+    refreshThemeButton();
+    if (remember) store('ayang-theme', next);
+  }
+
+  applyTheme(root.dataset.theme, false);
+  if (themeButton) {
+    themeButton.addEventListener('click', function () {
+      applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+    });
+  }
+  var systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  if (systemTheme.addEventListener) {
+    systemTheme.addEventListener('change', function (event) {
+      if (!read('ayang-theme')) applyTheme(event.matches ? 'dark' : 'light', false);
+    });
+  }
+
+  /* Anchors -------------------------------------------------------------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      var target = document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+})();
+</script>
+</body>
+</html>
