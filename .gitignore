@@ -1,0 +1,26 @@
+# Build and publish output
+**/bin/
+**/obj/
+artifacts/
+TestResults/
+
+# Local binaries (the release ZIP carries these; source checkouts do not)
+AudioGrab.exe
+ffmpeg/*.exe
+ffmpeg/*.dll
+*.zip
+
+# User data and temporary files
+*.mp3
+*.log
+~ag_*.part.mp3
+tests/out/
+settings.json
+
+# IDE and OS files
+.vs/
+.idea/
+*.user
+*.suo
+Thumbs.db
+desktop.ini
